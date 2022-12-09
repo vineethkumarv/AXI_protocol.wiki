@@ -69,8 +69,8 @@ Address_3 = Address_2 + Number_Bytes = 0x30 + 0x4 = 0x34
 Therefore, ADDRESSES are 0x38, 0x3C, 0x30, 0x34.
    
   
-**note**
-** burst_length=awlen+1** 
+**Note**  
+* burst_length=awlen+1   
 
  
 
@@ -84,3 +84,10 @@ prefix as follows:
 *  B for signals on the Write Response channel
 * B stands for buffered, because the response from the subordinate happens after all writes have completed.  
 * Each channel is unidirectional, so a separate Write Response channel is needed to pass responses back to the manager. However, there is no need for a Read Response channel, because a read response is passed as part of the Read Data channel. 
+
+**Write Operation**  
+* The manager sends an address on the Write Address (AW) channel and transfers data on the
+Write Data (W) channel to the subordinate.  
+* The subordinate writes the received data to the specified address. Once the subordinate
+has completed the write operation, it responds with a message to the manager on the Write
+Response (B) channel
