@@ -29,28 +29,19 @@ In write address(AW),we have
 * awid[x:0],write transfer id  
 * awprot[2:0],     
    
-awburst [1:0]  
+**awburst [1:0]** 
     
-* AxBURST[1:0] describes the burst type of the transaction: fixed, incrementing, or wrapping.
+* AxBURST[1:0] describes the burst type of the transaction: fixed, incrementing, or wrapping.  
 The following table shows the different properties of these burst types:
 
 |**Value**|**Burst type**|**Usage notes**|**Length(number of transfers)**|**Alignment**| 
 |-----|----|----|----|-----|  
 |0x00 | FIXED| Reads the same address repeatedly. Useful for FIFO s.| 1-16 |Fixed byte lanes only defined by start address and size.|
-0x01|INCR |Incrementing burst .The subordinate increments the address for each transfer in the burst from the address for the previous transfer.  The incremental value depends on the size of the transfer, as defined by the AxSIZE attribute.  Useful for block transfers.|
-AXI3: 1-16
-AXI4: 1-256|
-Unaligned transfers are
-supported.|
-0x10WRAP Wrapping burst.
-Similar to an incrementing burst, except that if an upper address limit
-is reached, the address wraps around to a lower address.
-Commonly used for cache line accesses.
-2, 4, 8, or 16 The start address must be
-aligned to the transfer size.
-0x11RESERVED Not for use.
-Protection level support
-AXI provides access permissions signals, AWPROT and ARPROT
+0x01|INCR |Incrementing burst.  The subordinate increments the address for each transfer in the burst from the address for the previous transfer.  The incremental value depends on the size of the transfer, as defined by the AxSIZE attribute.  Useful for block transfers.|AXI3: 1-16 ,AXI4: 1-256|Unaligned transfers are supported.|
+0x10|WRAP |Wrapping burst.  Similar to an incrementing burst, except that if an upper address limitis reached, the address wraps around to lower address.  Commonly used for cache line accesses.|2, 4, 8, or 16  |The start address must be aligned to the transfer size.
+0x11 |RESERVED |Not for use.
+  
+
 **Burst operation**  
 **Example 1:**
 Here awburst= 2'b10  
@@ -73,7 +64,7 @@ fourth transfer --> 0+2=2
 
 now, the addresses in which transfer takes place are 4,6,0,2.  
 
-**Example-2**
+**Example 2:**
 
 AxADDR = 0x38,  AxLEN = 3, AxSIZE = 2, AxBURST = 3
 
@@ -109,7 +100,19 @@ Therefore, ADDRESSES are 0x38, 0x3C, 0x30, 0x34.
    
   
 **Note**  
-* burst_length=awlen+1   
+* burst_length=awlen+1     
+  
+**awaddr[31:0]**  
+It is the address location at which the operation should be performed.    
+**awlen**  
+It is of 4 bit wide in AXI3 an 8 bit wide in AXI4.Used to describe number of transfers in a transaction. if awlen = n,then `n +1 ` transfers are to be done.   
+**awsize[2:0]**    
+Represents the number of bytes per transfer in a transaction. if awsize = n then 2^n bytes can be transferred in a transfer.  
+**awvalid**  
+Represents the period in which the manager wants to send the data.  
+**awready**    
+A response signal from subordinate ,tells that it is ready to take the data.  
+  
 
  
 
