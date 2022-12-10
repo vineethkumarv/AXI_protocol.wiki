@@ -1,5 +1,22 @@
 
-![image](https://user-images.githubusercontent.com/113414009/206627360-357f5032-f7e3-4d74-b9c8-7e3799bd5731.png)
+![image](https://user-images.githubusercontent.com/113414009/206627360-357f5032-f7e3-4d74-b9c8-7e3799bd5731.png)  
+
+Each of these five channels contains several signals, and all these signals in each channel have the
+prefix as follows:
+ * AW for signals on the Write Address channel  
+* AR for signals on the Read Address channel
+*  W for signals on the Write Data channel
+*  R for signals on the Read Data channel
+*  B for signals on the Write Response channel
+* B stands for buffered, because the response from the subordinate happens after all writes have completed.  
+* Each channel is unidirectional, so a separate Write Response channel is needed to pass responses back to the manager. However, there is no need for a Read Response channel, because a read response is passed as part of the Read Data channel. 
+
+**Write Operation**  
+* The manager sends an address on the Write Address (AW) channel and transfers data on the
+Write Data (W) channel to the subordinate.  
+* The subordinate writes the received data to the specified address. Once the subordinate
+has completed the write operation, it responds with a message to the manager on the Write
+Response (B) channel  
 
 In write address(AW),we have
 * awburst [1:0]
@@ -11,7 +28,29 @@ In write address(AW),we have
 * awcache[3:0],  
 * awid[x:0],write transfer id  
 * awprot[2:0],     
+   
+awburst [1:0]  
+    
+* AxBURST[1:0] describes the burst type of the transaction: fixed, incrementing, or wrapping.
+The following table shows the different properties of these burst types:
 
+|**Value**|**Burst type**|**Usage notes**|**Length(number of transfers)**|**Alignment**| 
+|-----|----|----|----|-----|  
+|0x00 | FIXED| Reads the same address repeatedly. Useful for FIFO s.| 1-16 |Fixed byte lanes only defined by start address and size.|
+0x01|INCR |Incrementing burst .The subordinate increments the address for each transfer in the burst from the address for the previous transfer.  The incremental value depends on the size of the transfer, as defined by the AxSIZE attribute.  Useful for block transfers.|
+AXI3: 1-16
+AXI4: 1-256|
+Unaligned transfers are
+supported.|
+0x10WRAP Wrapping burst.
+Similar to an incrementing burst, except that if an upper address limit
+is reached, the address wraps around to a lower address.
+Commonly used for cache line accesses.
+2, 4, 8, or 16 The start address must be
+aligned to the transfer size.
+0x11RESERVED Not for use.
+Protection level support
+AXI provides access permissions signals, AWPROT and ARPROT
 **Burst operation**  
 **Example 1:**
 Here awburst= 2'b10  
@@ -27,9 +66,9 @@ max_addr=WB+(no_of_bytes*burst_length) --> 0+(2*4)=8
 ```
 Our write operation should be of four transfers with 2 bytes per transfer within address range of (4,8),   
 Each transfer happens with it's own address calculatd by formula `lower_boundary + (N-1)*no_of_bytes`, where N is no. of transfer means   
-for first transfer happens with address , ` --> 4+0*2 = 4,    
+for first transfer happens with address ,  --> 4+0*2 = 4,    
 second transfer --> 4+(2-1)*2=6,  
-third transfer --> 4+(3-1)*2=8, as this is upper_boundary it will wrap back to wrap_boundary i.e,0 & increment by no. of bytes i.e, 2.  
+third transfer --> 4+(3-1)*2=8, as this is upper_boundary it will wrap back to wrap_boundary i.e,0 & increment by no. of bytes i.e,2.  
 fourth transfer --> 0+2=2   
 
 now, the addresses in which transfer takes place are 4,6,0,2.  
@@ -75,19 +114,5 @@ Therefore, ADDRESSES are 0x38, 0x3C, 0x30, 0x34.
  
 
   
-Each of these five channels contains several signals, and all these signals in each channel have the
-prefix as follows:
- * AW for signals on the Write Address channel  
-* AR for signals on the Read Address channel
-*  W for signals on the Write Data channel
-*  R for signals on the Read Data channel
-*  B for signals on the Write Response channel
-* B stands for buffered, because the response from the subordinate happens after all writes have completed.  
-* Each channel is unidirectional, so a separate Write Response channel is needed to pass responses back to the manager. However, there is no need for a Read Response channel, because a read response is passed as part of the Read Data channel. 
 
-**Write Operation**  
-* The manager sends an address on the Write Address (AW) channel and transfers data on the
-Write Data (W) channel to the subordinate.  
-* The subordinate writes the received data to the specified address. Once the subordinate
-has completed the write operation, it responds with a message to the manager on the Write
-Response (B) channel
+
